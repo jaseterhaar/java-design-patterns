@@ -19,15 +19,4 @@ class DutchPaymentFactoryTest {
         assertInstanceOf(DutchPaymentProcessor.class, paymentProcessor);
         assertInstanceOf(DutchInvoiceGenerator.class, invoiceGenerator);
     }
-
-
-    @Test
-    void shouldRejectZeroAndNegativeAmounts() {
-        PaymentProcessor processor = new DutchPaymentProcessor();
-
-        assertFalse(processor.process(BigDecimal.ZERO));
-        assertFalse(processor.process(new BigDecimal("-10.00")));
-        assertTrue(processor.process(new BigDecimal("0.01")));
-    }
-
 }

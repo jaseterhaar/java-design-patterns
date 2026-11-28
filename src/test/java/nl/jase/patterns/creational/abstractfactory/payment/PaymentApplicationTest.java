@@ -42,7 +42,7 @@ class PaymentApplicationTest {
     }
 
 
-    class TestPaymentFactory implements PaymentFactory {
+    static class TestPaymentFactory implements PaymentFactory {
         private final List<String> events;
         private final boolean paymentSuccessful;
 

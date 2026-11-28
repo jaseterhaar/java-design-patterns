@@ -16,6 +16,7 @@ class GermanPaymentProcessorTest {
         assertFalse(processor.process(BigDecimal.ZERO));
         assertFalse(processor.process(new BigDecimal("-10.00")));
         assertTrue(processor.process(new BigDecimal("0.01")));
+        assertFalse(processor.process(null));
     }
 
 }
