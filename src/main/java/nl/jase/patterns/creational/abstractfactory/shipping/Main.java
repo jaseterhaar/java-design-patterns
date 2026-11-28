@@ -4,9 +4,9 @@ public class Main {
     static void main() {
         ShippingApplication shippingApplication;
 
-        ShippingFactory stadardFactory = new StandardShippingFactory();
+        ShippingFactory standardFactory = new StandardShippingFactory();
 
-        shippingApplication = new ShippingApplication(stadardFactory);
+        shippingApplication = new ShippingApplication(standardFactory);
         shippingApplication.ship("ORD-1001");
 
         ShippingFactory expressFactory = new ExpressShippingFactory();

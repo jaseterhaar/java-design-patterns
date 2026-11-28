@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -25,13 +26,30 @@ public class ShippingApplicationTest {
         );
     }
 
+
     @Test
     void shouldPassCalculatedCostToDelivery() {
-        List<String> events = new ArrayList<>();
+        AtomicReference<BigDecimal> receivedCost = new AtomicReference<>();
 
-        ShippingFactory factory = new TestShippingFactory(events);
+        ShippingFactory factory = new ShippingFactory() {
+            @Override
+            public ShippingCostCalculator createShippingCostCalculator() {
+                return () -> new BigDecimal("7.50");
+            }
+
+            @Override
+            public DeliveryService createDeliveryService() {
+                return (orderId, shippingCost) ->
+                    receivedCost.set(shippingCost);
+            }
+        };
+
         ShippingApplication app = new ShippingApplication(factory);
+        app.ship("ORD-1001");
+
+        assertEquals(new BigDecimal("7.50"), receivedCost.get());
     }
+
 
 
     static class TestShippingFactory implements ShippingFactory {
