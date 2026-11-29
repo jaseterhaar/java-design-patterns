@@ -44,29 +44,32 @@ class MessagingApplicationTest {
         );
     }
 
-    static class TestMessageFactory implements MessageFactory {
-        private final List<String> events;
-        private final boolean successfulPublish;
+    @Test
+    void shouldIgnoreNullMessage() {
+        List<String> events = new ArrayList<>();
 
-        public TestMessageFactory(List<String> events, boolean successfulPublish) {
-            this.events = events;
-            this.successfulPublish = successfulPublish;
-        }
+        MessageFactory factory = new TestMessageFactory(events, true);
+        MessagingApplication app = new MessagingApplication(factory);
 
-        @Override
-        public MessagePublisher createMessagePublisher() {
-            return message -> {
-                events.add("publish:" + message);
-                return successfulPublish;
-            };
-        }
+        app.process(null);
 
-        @Override
-        public MessageLogger createMessageLogger() {
-            return message -> {
-                events.add("logging:" + message);
-            };
-        }
+        assertTrue(events.isEmpty());
     }
+
+    private record TestMessageFactory(List<String> events, boolean successfulPublish) implements MessageFactory {
+
+        @Override
+            public MessagePublisher createMessagePublisher() {
+                return message -> {
+                    events.add("publish:" + message);
+                    return successfulPublish;
+                };
+            }
+
+            @Override
+            public MessageLogger createMessageLogger() {
+                return message -> events.add("logging:" + message);
+            }
+        }
 
 }
