@@ -1,4 +1,3 @@
-
 package nl.jase.patterns.creational.builder.computer;
 
 public final class Computer {
@@ -29,7 +28,7 @@ public final class Computer {
         public Builder(String cpu, int ram, int storage) {
             this.cpu = cpu;
             this.ram = ram;
-            this. storage = storage;
+            this.storage = storage;
 
         }
 

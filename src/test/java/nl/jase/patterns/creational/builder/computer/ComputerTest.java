@@ -49,15 +49,27 @@ class ComputerTest {
 
     @Test
     void shouldBuildIndependentComputers() {
-        Computer computer1 = new Computer.Builder(
-            "Intel i7", 32, 1000)
-        .build();
+        Computer.Builder builder = new Computer.Builder("Intel i7", 32, 1000);
 
-        Computer computer2 = new Computer.Builder(
-            "Intel i7", 32, 1000)
+        Computer computer1 = builder
+            .graphicsCard("RTX 4070")
+            .wifi(true)
             .build();
 
-        assertNotEquals(computer1, computer2);
+        Computer computer2 = builder
+            .graphicsCard("RTX 4090")
+            .wifi(false)
+            .build();
+
+        assertAll(
+            () -> assertNotSame(computer1, computer2),
+            () -> assertEquals(
+                "RTX 4070", computer1.getGraphicsCard()),
+            () -> assertEquals(
+                "RTX 4090", computer2.getGraphicsCard()),
+            () -> assertTrue(computer1.isWifi()),
+            () -> assertFalse(computer2.isWifi())
+        );
 
 
     }
