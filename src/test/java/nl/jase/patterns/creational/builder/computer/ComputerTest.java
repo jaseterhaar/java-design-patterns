@@ -10,17 +10,21 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ComputerTest {
 
-    private final String cpu = "Intel i7";
-    private final String graphicsCard = "RTX 4070";
+    private static final String CPU = "Intel i7";
+    private static final String GRAPHICS_CARD = "RTX 4070";
+
+    private static final int MIN_RAM = 4;
+    private static final int MIN_STORAGE = 128;
+    private static final int MIN_RAM_WITH_GRAPHICS_CARD = 16;
 
     @Test
     void shouldBuildComputerWithRequiredProperties() {
         Computer computer = new Computer.Builder(
-            cpu, 16, 512)
+            CPU, 16, 512)
             .build();
 
         assertAll(
-            () -> assertEquals(cpu, computer.getCpu()),
+            () -> assertEquals(CPU, computer.getCpu()),
             () -> assertEquals(16, computer.getRam()),
             () -> assertEquals(512, computer.getStorage())
         );
@@ -29,14 +33,14 @@ class ComputerTest {
     @Test
     void shouldBuildComputerWithOptionalProperties() {
         Computer computer = new Computer.Builder(
-            cpu, 32, 1000)
-            .graphicsCard(graphicsCard)
+            CPU, 32, 1000)
+            .graphicsCard(GRAPHICS_CARD)
             .wifi(true)
             .build();
 
         assertAll(
             () -> assertEquals(
-                graphicsCard, computer.getGraphicsCard()),
+                GRAPHICS_CARD, computer.getGraphicsCard()),
             () -> assertTrue(computer.isWifi())
         );
     }
@@ -44,7 +48,7 @@ class ComputerTest {
     @Test
     void shouldUseDefaultsForOptionalProperties() {
         Computer computer = new Computer.Builder(
-            cpu, 16, 512)
+            CPU, 16, 512)
             .build();
 
         assertAll(
@@ -95,15 +99,37 @@ class ComputerTest {
     void shouldRejectInvalidRam(int ram) {
         assertThrows(
             IllegalArgumentException.class,
-            () -> new Computer.Builder(cpu, ram, 512)
+            () -> new Computer.Builder(CPU, ram, 512)
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-128, 0, 64, 127})
+    void shouldRejectInvalidStorage(int storage) {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new Computer.Builder(CPU, 16, storage)
+        );
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "   "})
+    void shouldRejectInvalidGraphicsCard(String graphicsCard) {
+        Computer.Builder builder =
+            new Computer.Builder(CPU, 16, 512);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> builder.graphicsCard(graphicsCard)
         );
     }
 
     @Test
     void shouldRejectGraphicsCardWithInsufficientRam() {
         Computer.Builder builder =
-            new Computer.Builder(cpu, 8, 512)
-                .graphicsCard(graphicsCard);
+            new Computer.Builder(CPU, 8, 512)
+                .graphicsCard(GRAPHICS_CARD);
 
         assertThrows(
             IllegalStateException.class,
@@ -113,20 +139,24 @@ class ComputerTest {
 
     @Test
     void shouldAllowMinimumRequiredProperties() {
-        Computer computer = new Computer.Builder(cpu, 4, 128).build();
+        Computer computer = new Computer.Builder(CPU, MIN_RAM, MIN_STORAGE).build();
 
-        assertEquals(cpu, computer.getCpu());
-        assertEquals(4, computer.getRam());
-        assertEquals(128, computer.getStorage());
+        assertEquals(CPU, computer.getCpu());
+        assertEquals(MIN_RAM, computer.getRam());
+        assertEquals(MIN_STORAGE, computer.getStorage());
     }
 
     @Test
     void shouldAllowGraphicsCardWithMinimumRequiredRam() {
         Computer computer =
-            new Computer.Builder(cpu, 16, 128)
-                .graphicsCard(graphicsCard)
+            new Computer.Builder(CPU, MIN_RAM_WITH_GRAPHICS_CARD, MIN_STORAGE)
+                .graphicsCard(GRAPHICS_CARD)
                 .build();
 
-        assertEquals(graphicsCard, computer.getGraphicsCard());
+        assertAll(
+            () -> assertEquals(MIN_RAM_WITH_GRAPHICS_CARD, computer.getRam()),
+            () -> assertEquals(
+                GRAPHICS_CARD, computer.getGraphicsCard())
+        );
     }
 }

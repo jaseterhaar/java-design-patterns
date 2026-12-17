@@ -18,6 +18,10 @@ public final class Computer {
 
     public static class Builder {
 
+        private static final int MIN_RAM = 4;
+        private static final int MIN_STORAGE = 128;
+        private static final int MIN_RAM_WITH_GRAPHICS_CARD = 16;
+
         private final String cpu;
         private final int ram;
         private final int storage;
@@ -27,15 +31,15 @@ public final class Computer {
 
         public Builder(String cpu, int ram, int storage) {
             if(cpu == null || cpu.isBlank()) {
-                throw new IllegalArgumentException();
+                throw new IllegalArgumentException("CPU must not be null or blank");
             }
 
-            if(ram < 4) {
-                throw new IllegalArgumentException();
+            if(ram < MIN_RAM) {
+                throw new IllegalArgumentException("RAM must be at least 4 GB");
             }
 
-            if(storage < 128) {
-                throw new IllegalArgumentException();
+            if(storage < MIN_STORAGE) {
+                throw new IllegalArgumentException("Storage must be at least 128 GB");
             }
 
             this.cpu = cpu;
@@ -46,7 +50,7 @@ public final class Computer {
 
         public Builder graphicsCard(String graphicsCard) {
             if (graphicsCard == null || graphicsCard.isBlank()) {
-                throw new IllegalArgumentException();
+                throw new IllegalArgumentException("Graphics card must not be null or blank");
             }
 
             this.graphicsCard = graphicsCard;
@@ -59,8 +63,8 @@ public final class Computer {
         }
 
         public Computer build() {
-            if(this.graphicsCard != null && this.ram < 16) {
-                throw new IllegalStateException();
+            if(this.graphicsCard != null && this.ram < MIN_RAM_WITH_GRAPHICS_CARD) {
+                throw new IllegalStateException("A graphics card requires at least 16 GB of RAM");
             }
 
             return new Computer(this);
