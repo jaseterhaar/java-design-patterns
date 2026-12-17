@@ -2,19 +2,25 @@
 package nl.jase.patterns.creational.builder.computer;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ComputerTest {
 
+    private final String cpu = "Intel i7";
+    private final String graphicsCard = "RTX 4070";
+
     @Test
     void shouldBuildComputerWithRequiredProperties() {
         Computer computer = new Computer.Builder(
-            "Intel i5", 16, 512)
+            cpu, 16, 512)
             .build();
 
         assertAll(
-            () -> assertEquals("Intel i5", computer.getCpu()),
+            () -> assertEquals(cpu, computer.getCpu()),
             () -> assertEquals(16, computer.getRam()),
             () -> assertEquals(512, computer.getStorage())
         );
@@ -23,14 +29,14 @@ class ComputerTest {
     @Test
     void shouldBuildComputerWithOptionalProperties() {
         Computer computer = new Computer.Builder(
-            "Intel i7", 32, 1000)
-            .graphicsCard("RTX 4070")
+            cpu, 32, 1000)
+            .graphicsCard(graphicsCard)
             .wifi(true)
             .build();
 
         assertAll(
             () -> assertEquals(
-                "RTX 4070", computer.getGraphicsCard()),
+                graphicsCard, computer.getGraphicsCard()),
             () -> assertTrue(computer.isWifi())
         );
     }
@@ -38,7 +44,7 @@ class ComputerTest {
     @Test
     void shouldUseDefaultsForOptionalProperties() {
         Computer computer = new Computer.Builder(
-            "AMD Ryzen 5", 16, 512)
+            cpu, 16, 512)
             .build();
 
         assertAll(
@@ -72,5 +78,55 @@ class ComputerTest {
         );
 
 
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "   "})
+    void shouldRejectInvalidCpu(String cpu) {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new Computer.Builder(cpu, 16, 512)
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-16, 0, 1, 3})
+    void shouldRejectInvalidRam(int ram) {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new Computer.Builder(cpu, ram, 512)
+        );
+    }
+
+    @Test
+    void shouldRejectGraphicsCardWithInsufficientRam() {
+        Computer.Builder builder =
+            new Computer.Builder(cpu, 8, 512)
+                .graphicsCard(graphicsCard);
+
+        assertThrows(
+            IllegalStateException.class,
+            builder::build
+        );
+    }
+
+    @Test
+    void shouldAllowMinimumRequiredProperties() {
+        Computer computer = new Computer.Builder(cpu, 4, 128).build();
+
+        assertEquals(cpu, computer.getCpu());
+        assertEquals(4, computer.getRam());
+        assertEquals(128, computer.getStorage());
+    }
+
+    @Test
+    void shouldAllowGraphicsCardWithMinimumRequiredRam() {
+        Computer computer =
+            new Computer.Builder(cpu, 16, 128)
+                .graphicsCard(graphicsCard)
+                .build();
+
+        assertEquals(graphicsCard, computer.getGraphicsCard());
     }
 }

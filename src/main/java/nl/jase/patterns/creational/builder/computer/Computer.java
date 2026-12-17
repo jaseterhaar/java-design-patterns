@@ -26,6 +26,18 @@ public final class Computer {
         private boolean wifi;
 
         public Builder(String cpu, int ram, int storage) {
+            if(cpu == null || cpu.isBlank()) {
+                throw new IllegalArgumentException();
+            }
+
+            if(ram < 4) {
+                throw new IllegalArgumentException();
+            }
+
+            if(storage < 128) {
+                throw new IllegalArgumentException();
+            }
+
             this.cpu = cpu;
             this.ram = ram;
             this.storage = storage;
@@ -33,6 +45,10 @@ public final class Computer {
         }
 
         public Builder graphicsCard(String graphicsCard) {
+            if (graphicsCard == null || graphicsCard.isBlank()) {
+                throw new IllegalArgumentException();
+            }
+
             this.graphicsCard = graphicsCard;
             return this;
         }
@@ -43,6 +59,10 @@ public final class Computer {
         }
 
         public Computer build() {
+            if(this.graphicsCard != null && this.ram < 16) {
+                throw new IllegalStateException();
+            }
+
             return new Computer(this);
         }
     }
