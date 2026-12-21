@@ -159,4 +159,17 @@ class ComputerTest {
                 GRAPHICS_CARD, computer.getGraphicsCard())
         );
     }
+
+    @ParameterizedTest
+    @ValueSource(ints = {4, 8, 15})
+    void shouldRejectGraphicsCardWithInsufficientRam(int ram) {
+        Computer.Builder builder =
+            new Computer.Builder(CPU, ram, 512)
+                .graphicsCard(GRAPHICS_CARD);
+
+        assertThrows(
+            IllegalStateException.class,
+            builder::build
+        );
+    }
 }
