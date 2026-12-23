@@ -19,8 +19,7 @@ class HtmlReportBuilderTest {
         String expected = """
             <h1>Title</h1>
             <p>Content</p>
-            <footer>Footer</footer>
-            """;
+            <footer>Footer</footer>""";
 
         assertEquals(expected, report.content());
     }

@@ -16,7 +16,7 @@ public class HtmlReportBuilder implements ReportBuilder {
 
     @Override
     public void buildFooter(String footer) {
-        content.append("<footer>").append(footer).append("</footer>").append("\n");
+        content.append("<footer>").append(footer).append("</footer>");
     }
 
     public HtmlReport getResult() {
