@@ -19,8 +19,7 @@ class MarkdownReportBuilderTest {
         String expected = """
             # Title
             Content
-            *Footer*
-            """;
+            *Footer*""";
 
         assertEquals(expected, report.content());
     }

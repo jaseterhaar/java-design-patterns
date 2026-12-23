@@ -16,7 +16,7 @@ public class MarkdownReportBuilder implements ReportBuilder {
 
     @Override
     public void buildFooter(String footer) {
-        this.content.append("*").append(footer).append("*").append("\n");
+        this.content.append("*").append(footer).append("*");
     }
 
     public MarkdownReport getResult() {
